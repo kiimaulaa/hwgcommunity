@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Healing Wong Gendeng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: hero gelap berfoto -> marquee terbalik -> tentang -> anggota (kartu bergaya sticker) -> kegiatan per tahun + slider -> CTA terbalik.
+   Warna: hitam & putih saja. Tombol "invert" membalik seluruh tema. */
+:root{
+  --bg:#0b0b0b; --fg:#f4f4f2; --mute:#9a9a96; --line:#2a2a28; --card:#151514;
+  --hero-bg:#0b0b0b; --hero-fg:#f4f4f2;
+  --display:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Space Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --shadow:6px 6px 0 var(--fg);
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{
+  --bg:#f4f4f2; --fg:#0b0b0b; --mute:#6a6a66; --line:#d2d2ce; --card:#ffffff;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.6;font-weight:400;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:35;pointer-events:none;opacity:.07;mix-blend-mode:difference;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.hero :focus-visible{outline-color:var(--hero-fg)}
+.cta :focus-visible{outline-color:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding-block:10px}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:-.05em;text-decoration:none;text-transform:uppercase}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.links a,.links button{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;padding:7px 11px;border:1.5px solid transparent;border-radius:999px;background:transparent;color:var(--fg);text-decoration:none;cursor:pointer}
+.links a:hover{border-color:var(--fg)}
+.links button{border-color:var(--fg)}
+.links button:hover{background:var(--fg);color:var(--bg)}
+
+/* hero (selalu gelap) */
+.hero{position:relative;overflow:hidden;background:var(--hero-bg);color:var(--hero-fg);isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.1);opacity:.7}
+.hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,11,.45) 0%,rgba(11,11,11,.9) 100%)}
+.hero .wrap{padding-block:clamp(3rem,9vw,6.5rem) clamp(1.5rem,4vw,2.5rem)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;padding:5px 10px;background:var(--hero-fg);color:var(--hero-bg);transform:rotate(-2deg)}
+.name{font-size:clamp(3.2rem,17vw,12rem);line-height:.84;letter-spacing:-.06em;font-weight:800;text-transform:uppercase;margin:.22em 0 .2em;overflow-wrap:anywhere}
+.hero-desc{max-width:52ch;font-size:clamp(1.05rem,2.3vw,1.35rem);line-height:1.5;color:#dcdcd8;margin:0 0 1.6rem}
+.hero-row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;padding:12px 20px;border:2px solid currentColor;border-radius:999px;background:transparent;color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 currentColor}
+.btn.solid{background:var(--hero-fg);color:var(--hero-bg);border-color:var(--hero-fg)}
+.btn.solid:hover{box-shadow:4px 4px 0 #8d8d8a}
+.photo-cap{display:flex;justify-content:flex-end;margin-top:clamp(1.5rem,5vw,3rem)}
+.photo-cap span{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;border:1.5px solid var(--hero-fg);padding:5px 10px;transform:rotate(1.5deg);background:rgba(11,11,11,.55)}
+
+/* marquee */
+.marquee{background:var(--fg);color:var(--bg);overflow:hidden;white-space:nowrap;border-block:2px solid var(--fg)}
+.mq-track{display:inline-flex;animation:mq 30s linear infinite}
+.mq-track span{font-weight:800;font-size:clamp(1.2rem,3vw,2rem);text-transform:uppercase;letter-spacing:-.03em;padding:10px 0}
+.mq-track b{padding:0 .7em;font-weight:400}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding-block:clamp(3.5rem,8vw,6rem)}
+.eyebrow{font-family:var(--mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0}
+h2{font-size:clamp(2.2rem,6vw,4.4rem);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:.3em 0 .5em;text-wrap:balance}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:start}
+.about p.lead{font-size:clamp(1.05rem,2vw,1.3rem);max-width:56ch;margin:0 0 1em}
+.facts{margin:0;border-top:2px solid var(--fg)}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-family:var(--mono);font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
+.facts dd{margin:0;font-weight:800;font-size:1.4rem;letter-spacing:-.03em;text-align:right}
+
+/* anggota */
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px}
+.member{background:var(--card);border:2px solid var(--fg);padding:10px;transition:transform .2s,box-shadow .2s;min-width:0}
+.member:nth-child(3n+1){transform:rotate(-1deg)}
+.member:nth-child(3n+2){transform:rotate(.8deg)}
+.member:hover{transform:rotate(0) translate(-4px,-4px);box-shadow:var(--shadow)}
+.member .ph{aspect-ratio:4/5;overflow:hidden;background:#1b1b1a}
+.member img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) contrast(1.05);transition:filter .3s}
+.member:hover img{filter:none}
+.member h3{margin:.8rem 0 .4rem;font-size:1.2rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
+.role{display:inline-block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;background:var(--fg);color:var(--bg);padding:3px 9px}
+
+/* pilih tahun */
+.years{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 2rem}
+.yr{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--mono);font-weight:700;font-size:.9rem;letter-spacing:.06em;padding:9px 16px;border:2px solid var(--fg);border-radius:999px;background:transparent;color:var(--fg);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.yr small{font-size:.64rem;font-weight:400;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.yr:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--fg)}
+.yr[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.empty{border:2px dashed var(--fg);padding:2rem;font-family:var(--mono);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+
+/* kegiatan */
+.event{border-top:2px solid var(--fg);padding-block:2rem 2.6rem}
+.event:last-child{border-bottom:2px solid var(--fg)}
+.ev-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.4rem;align-items:end}
+.ev-head h3{font-size:clamp(1.8rem,4.6vw,3.1rem);line-height:1;letter-spacing:-.045em;font-weight:800;margin:.35em 0 0;text-wrap:balance}
+.chip{display:inline-block;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;border:1.5px solid var(--fg);padding:2px 9px;border-radius:999px}
+.chip.soon{background:var(--fg);color:var(--bg)}
+.ev-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem 1rem;margin:0;font-family:var(--mono);font-size:.84rem}
+.ev-meta dt{color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.ev-meta dd{margin:0}
+
+/* slider: tinggi sama, lebar mengikuti rasio tiap foto/video (--r = lebar / tinggi) */
+.slider{--sh:clamp(260px,62vh,540px);margin-top:1.5rem;min-width:0}
+.slider:focus-visible{outline-offset:6px}
+.track{position:relative;display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 auto;width:min(calc(var(--sh) * var(--r,1.6)),100%);scroll-snap-align:start;margin:0;min-width:0}
+.media{position:relative;width:100%;aspect-ratio:var(--r,1.6);border:2px solid var(--fg);overflow:hidden;background:#1b1b1a}
+.media img,.media video,.media iframe{position:absolute;inset:0;width:100%;height:100%;display:block}
+.media img,.media video{object-fit:cover}
+.media iframe{border:0;background:#000}
+.media img{filter:grayscale(1) contrast(1.05);transition:filter .3s}
+.slide:hover .media img{filter:none}
+.media video{background:#000}
+.badge{position:absolute;left:10px;top:10px;z-index:3;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;background:#f4f4f2;color:#0b0b0b;padding:3px 8px;transform:rotate(-2deg);pointer-events:none}
+.yt{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#000;color:#f4f4f2;cursor:pointer;display:block}
+.yt img{filter:grayscale(1) contrast(1.05);opacity:.8;transition:opacity .2s,filter .3s}
+.yt:hover img{opacity:1;filter:none}
+.yt .play{position:absolute;left:50%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);display:grid;place-items:center;border:3px solid #f4f4f2;border-radius:50%;background:rgba(11,11,11,.6)}
+.yt .play svg{width:30px;height:30px;margin-left:4px}
+.yt:hover .play{background:#f4f4f2;color:#0b0b0b}
+.vph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:1rem;color:#f4f4f2;background:repeating-linear-gradient(45deg,#161615 0 14px,#1d1d1c 14px 28px)}
+.vph svg{width:64px;height:64px}
+.vph p{margin:0;font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;max-width:30ch}
+.vph .btn{font-size:.74rem;padding:9px 14px}
+.slide figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--mono);font-size:.76rem;color:var(--mute);margin-top:8px}
+.slide figcaption a{color:var(--fg)}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.8rem}
+.ctrl button{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--fg);background:transparent;color:var(--fg);font-size:1.15rem;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+.ctrl button:hover:not(:disabled){background:var(--fg);color:var(--bg)}
+.ctrl button:disabled{opacity:.3;cursor:default}
+.bar{flex:1;height:3px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--fg);width:0;transition:width .25s}
+.count{flex:none;min-width:4.5ch;text-align:right;font-variant-numeric:tabular-nums}
+
+/* cta */
+.cta{background:var(--fg);color:var(--bg)}
+.cta .eyebrow{color:var(--bg);opacity:.65}
+.cta h2{font-size:clamp(2.8rem,11vw,8rem);line-height:.88;margin:.2em 0 .35em}
+.cta p{max-width:50ch;font-size:1.1rem;margin:0 0 1.5rem}
+.handle{font-family:var(--mono);font-weight:700;font-size:1.05rem;border:2px dashed currentColor;padding:12px 16px;display:inline-block;user-select:all;margin-right:12px;margin-bottom:12px}
+.cta .btn:hover{box-shadow:4px 4px 0 var(--bg)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:clamp(2.5rem,6vw,4rem);padding-top:16px;border-top:1.5px solid currentColor;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--bg);color:var(--fg);border:2px solid var(--fg);padding:10px 18px;font-family:var(--mono);font-size:.82rem;z-index:50;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .about,.ev-head{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .mq-track{animation:none}
+  .member,.btn,.yr,.toast,.bar i{transition:none}
+  .member:nth-child(3n+1),.member:nth-child(3n+2){transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#atas" data-bind="name">Monokrom</a>
+    <nav class="links" aria-label="Navigasi">
+      <a href="#tentang">Tentang</a>
+      <a href="#anggota">Anggota</a>
+      <a href="#kegiatan">Kegiatan</a>
+      <button type="button" id="invert" aria-label="Balik tema hitam putih">&#9680; invert</button>
+    </nav>
+  </div>
+</header>
+
+<main id="atas">
+  <div class="hero">
+    <div class="hero-bg" id="heroBg" role="img" aria-label="Foto bersama anggota komunitas"></div>
+    <div class="hero-shade"></div>
+    <div class="wrap">
+      <span class="tag" id="heroTag"></span>
+      <h1 class="name" data-bind="name"></h1>
+      <p class="hero-desc" id="heroDesc"></p>
+      <div class="hero-row">
+        <a class="btn solid" href="#anggota">Kenalan Yok &rarr;</a>
+        <a class="btn" href="#kegiatan">Liat Kegilaan</a>
+      </div>
+      <div class="photo-cap"><span id="heroCap"></span></div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
+
+  <section id="tentang">
+    <div class="wrap about">
+      <div>
+        <p class="eyebrow">Tentang kita</p>
+        <h2 id="aboutTitle"></h2>
+        <div id="aboutText"></div>
+      </div>
+      <dl class="facts" id="facts"></dl>
+    </div>
+  </section>
+
+  <section id="anggota" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow" id="memEyebrow"></p>
+      <h2>Orang-orang di balik layar.</h2>
+      <div class="members" id="members"></div>
+    </div>
+  </section>
+
+  <section id="kegiatan" style="padding-top:0">
+    <div class="wrap">
+      <p class="eyebrow" id="evEyebrow"></p>
+      <h2 id="evTitle"></h2>
+      <div class="years" id="years" role="group" aria-label="Pilih tahun kegiatan"></div>
+      <div id="events"></div>
+    </div>
+  </section>
+
+  <section class="cta" id="gabung">
+    <div class="wrap">
+      <p class="eyebrow">Gabung</p>
+      <h2>Mau<br>ikutan?</h2>
+      <p id="ctaText"></p>
+      <span class="handle" id="handle"></span>
+      <button type="button" class="btn" id="copy">Salin handle</button>
+      <div class="foot"><span id="footL"></span><span>Gilak Bareng HWG COMMUNITY.</span></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   EDIT DI SINI. Semua teks, anggota, dan kegiatan ada di CFG.
+
+   MENAMBAH KEGIATAN (tahun lalu, tahun ini, tahun depan)
+   Cukup tambah satu blok di "events". Tahunnya dibaca dari "date"
+   (format TAHUN-BULAN-TANGGAL), tombol tahun muncul otomatis.
+     - date lebih lama dari hari ini  -> "Selesai", dokumentasi tampil
+     - date setelah hari ini          -> "Segera"
+
+   DOKUMENTASI (media)
+     Foto : { type: "photo", src: "foto/abc.jpg", caption: "..." }
+            Potret atau landscape dikenali otomatis dari ukuran fotonya.
+     Video: { type: "video", link: "https://youtu.be/XXXXXXXXXXX", caption: "..." }
+            Link YouTube biasa, youtu.be, Shorts, atau embed, semuanya bisa.
+            Video langsung diputar di halaman ini. Shorts tampil portrait.
+            File sendiri juga bisa: { type: "video", src: "video/abc.mp4" }
+     Kalau "src" foto dikosongkan, muncul placeholder.
+     Placeholder boleh diberi orient: "portrait" atau "square" untuk contoh.
+   ============================================================ */
+const CFG = {
+  name: "HWG COMMUNITY",
+  tag: "Healing Wong Gendeng · Since 2026",
+  desc: "Community of Healing Crazy People Yogyakarta.",
+  heroPhoto: "",
+  heroCaption: "Wong Wongan Pekok · Yogyakarta",
+  marquee: ["Healing", "Ngopi", "Nobar", "Bakaran", "PS-an"],
+  aboutTitle: "Semua Wajib Gilakk.",
+  about: [
+    "Gendeng adalah sesuatu hal yang sudah sangat melekat pada diri kita semua, ada dua kemungkinan yang dapat terjadi, antara Gendeng dan Gilak.",
+    "Semua yang terdaftar sudah menjalani kehidupan dengan sangat Gilak, Sehingga Wong-Wongan ini menjadi sangat Gendeng."
+  ],
+  facts: [
+    { k: "Berdiri", v: "2026" },
+    { k: "Markas", v: "Kota Yogyakarta" }
+  ],
+  members: [
+    { name: "Pino",    role: "Ketua",      foto: "https://lh3.googleusercontent.com/d/1OXVi8_5F5s2JgmYf3y1Hdmwaa66fpJwA" },
+    { name: "Cedar",   role: "Sekretaris", foto: "https://lh3.googleusercontent.com/d/1R3-nc2jVlXZbx0FA3lsE_a0xFVzebNTt" },
+    { name: "Ikii",    role: "Bendahara",  foto: "https://lh3.googleusercontent.com/d/1XQlEF5eusPJlwlK1-Q-qvypNN3bcYYCK" },
+    { name: "Coerr",    role: "Perencanaan",  foto: "https://lh3.googleusercontent.com/d/1K8aZIFsW0_LZ6MueOhnvtbxlsquH1xDs" },
+    { name: "Deden",    role: "Komaps",  foto: "https://lh3.googleusercontent.com/d/1-KQICPQ5aHN0i-96LMqoxVjKlKgyQA9e" },
+  ],
+  eventsTitle: "HWG",
+  events: [
+    /* ----- 2027 (Coming Soon) ----- */
+    { name: "Episode Ramadhan", date: "2027-10-10", place: "Villa Jogja Kota",
+      media: [
+        { type: "photo", src: "" }
+      ] },
+    { name: "Healing Wong Gendeng", date: "2027-10-10", place: "Coming Soon",
+      media: [
+        { type: "photo", src: "", orient: "portrait", caption: "Potong kue, sambil rebutan" },
+        { type: "video", link: "", caption: "Highlight malam puncak" }
+      ] },
+
+    /* ----- 2026 (Done) ----- */
+    { name: "Episode Ramadhan", date: "2026-10-10", place: "Villa Jogja Kota",
+      media: [
+        { type: "photo", src: "" }
+      ] },
+    { name: "Malioboro", date: "2026-10-12", place: "Gedung Serbaguna",
+      media: [
+        { type: "photo", src: "https://lh3.googleusercontent.com/d/1NGe7dxreI14u0BqRUyNkJOIjwsS46knP", caption: "Malioboro at Mid Night" },
+        { type: "photo", src: "https://lh3.googleusercontent.com/d/1z1bYDg-7lnO0zajIfe6Iyh4r7Hp42d2f", caption: "Malioboro at Mid Night" },
+        { type: "video", link: "https://youtu.be/regpMUquCPY?si=-HB3VrLts6yx9x_q", caption: "Kami." }
+      ] },
+  ],
+  ctaText: "Dm IG Kita Buat Join!.",
+  handle: "@hwgcommunity"
+};
+
+/* ---------- util ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const uri = svg => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+const clampR = r => Math.min(2.4, Math.max(0.5, r));
+
+/* placeholder: foto kelompok (siluet) */
+function crowd(seed, w, h, label) {
+  const r = rng(seed), g1 = 38 + Math.floor(r() * 18), g2 = 14 + Math.floor(r() * 8);
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(0 0% ${g1}%)"/><stop offset="1" stop-color="hsl(0 0% ${g2}%)"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`;
+  const cols = w < h ? 4 : 7, sc = Math.min(w, h * 1.6);
+  for (let row = 0; row < 3; row++) {
+    const n = cols + row * (w < h ? 1 : 2), base = h * (0.62 + row * 0.17), hr = sc * (w < h ? 0.07 : 0.05) * (1 + row * 0.25), fill = `hsl(0 0% ${46 - row * 16}%)`;
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * w / n + (r() - 0.5) * (w / n) * 0.7, y = base + (r() - 0.5) * h * 0.03;
+      s += `<ellipse cx="${x.toFixed(1)}" cy="${(y + hr * 3.1).toFixed(1)}" rx="${(hr * 1.9).toFixed(1)}" ry="${(hr * 2.8).toFixed(1)}" fill="${fill}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hr.toFixed(1)}" fill="${fill}"/>`;
+    }
+  }
+  if (label) s += `<text x="${w * 0.04}" y="${h * 0.94}" font-family="monospace" font-size="${Math.max(14, Math.min(w, h) * 0.05)}" fill="#cfcfcb" letter-spacing="2">${esc(label)}</text>`;
+  return uri(s + "</svg>");
+}
+/* placeholder: potret anggota */
+function portrait(seed) {
+  const r = rng(seed * 97 + 3), g = 30 + Math.floor(r() * 22), f = 58 + Math.floor(r() * 16);
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(0 0% ${g + 14}%)"/><stop offset="1" stop-color="hsl(0 0% ${g - 14}%)"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><ellipse cx="200" cy="520" rx="170" ry="170" fill="hsl(0 0% ${f - 22}%)"/><rect x="176" y="270" width="48" height="70" fill="hsl(0 0% ${f - 8}%)"/><ellipse cx="200" cy="215" rx="68" ry="82" fill="hsl(0 0% ${f}%)"/><path d="M128 205 Q135 120 200 122 Q268 120 272 205 Q250 160 200 160 Q150 160 128 205Z" fill="hsl(0 0% ${f - 36}%)"/></svg>`);
+}
+
+/* ---------- isi teks ---------- */
+document.querySelectorAll("[data-bind=name]").forEach(el => el.textContent = CFG.name);
+$("#heroTag").textContent = CFG.tag;
+$("#heroDesc").textContent = CFG.desc;
+$("#heroCap").textContent = CFG.heroCaption;
+$("#heroBg").style.backgroundImage = `url("${CFG.heroPhoto || crowd(7, 1600, 900, "")}")`;
+$("#aboutTitle").textContent = CFG.aboutTitle;
+$("#aboutText").innerHTML = CFG.about.map((p, i) => `<p class="${i === 0 ? "lead" : ""}">${esc(p)}</p>`).join("");
+$("#ctaText").textContent = CFG.ctaText;
+$("#handle").textContent = CFG.handle;
+$("#footL").textContent = `© ${new Date().getFullYear()} ${CFG.name}`;
+$("#memEyebrow").textContent = `Anggota · ${CFG.members.length} orang`;
+
+const facts = [{ k: "Anggota", v: CFG.members.length + " orang" }, { k: "Kegiatan", v: CFG.events.length + " acara" }, ...CFG.facts];
+$("#facts").innerHTML = facts.map(f => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join("");
+
+const mqItem = CFG.marquee.map(w => `<span>${esc(w)}</span><span><b>&times;</b></span>`).join("");
+$("#mq").innerHTML = mqItem.repeat(4) + mqItem.repeat(4);
+
+/* ---------- anggota ---------- */
+$("#members").innerHTML = CFG.members.map((m, i) => `
+  <article class="member">
+    <div class="ph"><img src="${esc(m.foto || portrait(i + 1))}" alt="Foto ${esc(m.name)}" loading="lazy"></div>
+    <h3>${esc(m.name)}</h3>
+    <span class="role">${esc(m.role)}</span>
+  </article>`).join("");
+
+/* ---------- YouTube ---------- */
+function parseYT(url) {
+  if (!url) return null;
+  let u;
+  try { u = new URL(String(url).trim()); } catch (e) { return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, "");
+  let id = null, shorts = false;
+  if (h === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+  else if (h === "youtube.com" || h === "youtube-nocookie.com") {
+    const p = u.pathname.split("/").filter(Boolean);
+    if (p[0] === "watch") id = u.searchParams.get("v");
+    else if (["shorts", "embed", "live", "v"].includes(p[0])) { id = p[1]; shorts = p[0] === "shorts"; }
+  }
+  if (!id || !/^[\w-]{11}$/.test(id)) return null;
+  const t = u.searchParams.get("t") || u.searchParams.get("start");
+  return { id, shorts, start: t ? parseInt(t, 10) || 0 : 0 };
+}
+const playIcon = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><path d="M26 20 L46 32 L26 44Z" fill="currentColor"/></svg>';
+const triangle = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2 L21 12 L5 22Z" fill="currentColor"/></svg>';
+
+/* ---------- kegiatan + slider ---------- */
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const fmt = d => d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+function slideHTML(m, evIdx, i) {
+  const cap = m.caption ? `<span>${esc(m.caption)}</span>` : "";
+  const evName = CFG.events[evIdx].name;
+
+  if (m.type === "video") {
+    const raw = m.link || m.src || "";
+    const yt = parseYT(raw);
+    if (yt) {
+      const r = yt.shorts ? 9 / 16 : 16 / 9;
+      const watch = `https://www.youtube.com/${yt.shorts ? "shorts/" : "watch?v="}${yt.id}`;
+      return `<figure class="slide" style="--r:${r.toFixed(4)}"><div class="media"><span class="badge">Video</span>
+        <button type="button" class="yt" data-id="${yt.id}" data-start="${yt.start}" aria-label="Putar video ${esc(m.caption || evName)}">
+          <img src="https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg" alt="" loading="lazy">
+          <span class="play">${triangle}</span>
+        </button></div>
+        <figcaption>${cap}<a href="${watch}" target="_blank" rel="noopener">Buka di YouTube</a></figcaption></figure>`;
+    }
+    if (/\.(mp4|webm)(\?|#|$)/i.test(raw)) {
+      return `<figure class="slide" data-video="1"><div class="media"><span class="badge">Video</span><video controls preload="metadata" playsinline><source src="${esc(raw)}"></video></div><figcaption>${cap}</figcaption></figure>`;
+    }
+    const other = raw && /^https?:\/\//i.test(raw);
+    return `<figure class="slide" style="--r:1.7778"><div class="media"><span class="badge">Video</span><div class="vph">${playIcon}<p>${other ? "Video kegiatan" : "Video menyusul"}</p>${other ? `<a class="btn" href="${esc(raw)}" target="_blank" rel="noopener">Tonton video</a>` : ""}</div></div><figcaption>${cap}</figcaption></figure>`;
+  }
+
+  if (m.type === "soon") {
+    return `<figure class="slide" style="--r:1.7778"><div class="media"><div class="vph"><p>Dokumentasi menyusul setelah hari H</p></div></div></figure>`;
+  }
+
+  const dims = m.orient === "portrait" ? [500, 800] : m.orient === "square" ? [700, 700] : [800, 500];
+  const ph = crowd(evIdx * 31 + i * 7 + 11, dims[0], dims[1], "FOTO " + String(i + 1).padStart(2, "0"));
+  const src = m.src || ph;
+  return `<figure class="slide" data-photo="1"><div class="media"><img src="${esc(src)}" data-ph="${esc(ph)}" alt="${esc(m.caption || "Dokumentasi " + evName)}" loading="lazy"></div>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+}
+
+function initSliders(root) {
+  root.querySelectorAll(".slider").forEach(sl => {
+    const track = $(".track", sl), slides = [...track.children], ctrl = $(".ctrl", sl);
+    const prev = ctrl && $('[data-dir="-1"]', sl), next = ctrl && $('[data-dir="1"]', sl), bar = ctrl && $(".bar i", sl), count = ctrl && $(".count", sl);
+    const cur = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (track.scrollLeft <= 2) return 0;
+      if (track.scrollLeft >= max - 2) return slides.length - 1;
+      let best = 0, bd = Infinity;
+      slides.forEach((s, i) => { const d = Math.abs(s.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
+      return best;
+    };
+    const sync = () => {
+      if (!ctrl) return;
+      const i = cur();
+      count.textContent = `${i + 1} / ${slides.length}`;
+      bar.style.width = ((i + 1) / slides.length * 100) + "%";
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+    };
+    const go = d => {
+      const i = Math.max(0, Math.min(slides.length - 1, cur() + d));
+      track.scrollTo({ left: slides[i].offsetLeft, behavior: reduce ? "auto" : "smooth" });
+    };
+
+    /* rasio otomatis: lebar slide mengikuti ukuran asli foto / video */
+    slides.forEach(s => {
+      const img = $("img", s), vid = $("video", s);
+      if (img && s.dataset.photo) {
+        const apply = () => { if (img.naturalWidth && img.naturalHeight) { s.style.setProperty("--r", clampR(img.naturalWidth / img.naturalHeight).toFixed(4)); sync(); } };
+        img.addEventListener("load", apply);
+        img.addEventListener("error", () => { if (img.dataset.ph && img.src !== img.dataset.ph) img.src = img.dataset.ph; });
+        if (img.complete) apply();
+      }
+      if (vid) vid.addEventListener("loadedmetadata", () => { if (vid.videoWidth && vid.videoHeight) { s.style.setProperty("--r", clampR(vid.videoWidth / vid.videoHeight).toFixed(4)); sync(); } });
+    });
+
+    if (!ctrl) return;
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    addEventListener("resize", sync);
+    sl.addEventListener("keydown", e => {
+      if (e.target.closest("video,iframe")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    sync();
+  });
+}
+
+/* klik thumbnail -> YouTube langsung diputar di tempat */
+$("#events").addEventListener("click", e => {
+  const b = e.target.closest(".yt");
+  if (!b) return;
+  const f = document.createElement("iframe");
+  const q = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1", modestbranding: "1" });
+  if (+b.dataset.start) q.set("start", b.dataset.start);
+  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?${q}`;
+  f.title = b.getAttribute("aria-label") || "Video";
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  b.replaceWith(f);
+});
+
+/* ---------- tahun ---------- */
+const evAll = CFG.events.map((e, idx) => ({ e, idx, d: new Date(e.date + "T00:00:00") })).filter(x => !isNaN(x.d));
+const years = [...new Set(evAll.map(x => x.d.getFullYear()))].sort((a, b) => a - b);
+const nowY = today.getFullYear();
+let selYear = years[years.length - 1]; // saat dibuka, tampilkan tahun terbaru
+const yearNote = y => y > nowY ? "Coming Soon" : y === nowY ? "Done" : "Done";
+
+function renderYears() {
+  $("#years").innerHTML = years.map(y => `<button type="button" class="yr" data-y="${y}" aria-pressed="${y === selYear}">${y}<small>${yearNote(y)}</small></button>`).join("");
+}
+function renderEvents() {
+  const list = evAll.filter(x => x.d.getFullYear() === selYear).sort((a, b) => a.d - b.d);
+  $("#evTitle").textContent = `${CFG.eventsTitle} ${selYear || ""}.`.replace(/\s+\./, ".");
+  $("#evEyebrow").textContent = `Kegiatan · ${list.length} acara`;
+  if (!list.length) { $("#events").innerHTML = `<div class="empty">Belum ada kegiatan. Tambahkan di bagian events.</div>`; return; }
+  $("#events").innerHTML = list.map(({ e, idx, d }) => {
+    const soon = d >= today;
+    const media = e.media && e.media.length ? e.media : [{ type: "soon" }];
+    return `
+    <article class="event">
+      <div class="ev-head">
+        <div><span class="chip ${soon ? "soon" : ""}">${soon ? "Segera" : "Selesai"}</span><h3>${esc(e.name)}</h3></div>
+        <dl class="ev-meta"><dt>Tanggal</dt><dd>${esc(fmt(d))}</dd><dt>Tempat</dt><dd>${esc(e.place)}</dd></dl>
+      </div>
+      <div class="slider" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Dokumentasi ${esc(e.name)}">
+        <div class="track">${media.map((m, i) => slideHTML(m, idx, i)).join("")}</div>
+        ${media.length > 1 ? `<div class="ctrl"><button type="button" data-dir="-1" aria-label="Sebelumnya">&larr;</button><button type="button" data-dir="1" aria-label="Berikutnya">&rarr;</button><div class="bar"><i></i></div><span class="count">1 / ${media.length}</span></div>` : ""}
+      </div>
+    </article>`;
+  }).join("");
+  initSliders($("#events"));
+}
+$("#years").addEventListener("click", e => {
+  const b = e.target.closest(".yr");
+  if (!b) return;
+  selYear = +b.dataset.y;
+  document.querySelectorAll(".yr").forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.y === selYear)));
+  renderEvents();
+});
+renderYears();
+renderEvents();
+
+/* ---------- tema, salin, toast ---------- */
+$("#invert").addEventListener("click", () => {
+  const r = document.documentElement;
+  r.setAttribute("data-theme", r.getAttribute("data-theme") === "light" ? "dark" : "light");
+});
+const toast = $("#toast");
+let tt;
+function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 2200); }
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(CFG.handle); say("Handle disalin. Tinggal chat!"); }
+  catch (e) {
+    const rg = document.createRange(); rg.selectNodeContents($("#handle"));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+    say("Handle sudah terpilih, tinggal salin.");
+  }
+});
+</script>
+
+</body>
+</html>
