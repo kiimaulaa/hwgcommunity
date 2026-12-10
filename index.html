@@ -336,7 +336,7 @@ const CFG = {
       media: [
         { type: "photo", src: "https://lh3.googleusercontent.com/d/1NGe7dxreI14u0BqRUyNkJOIjwsS46knP", caption: "Malioboro at Mid Night" },
         { type: "photo", src: "https://lh3.googleusercontent.com/d/1z1bYDg-7lnO0zajIfe6Iyh4r7Hp42d2f", caption: "Malioboro at Mid Night" },
-        { type: "video", link: "https://youtu.be/Ix22Gm9u0FA?si=9LcjuyZS6tMsM5Jz", caption: "Kami." }
+        { type: "video", link: "https://youtu.be/regpMUquCPY?si=-HB3VrLts6yx9x_q", caption: "Kami." }
       ] },
   ],
   ctaText: "Dm IG Kita Buat Join!.",
@@ -431,7 +431,9 @@ function slideHTML(m, evIdx, i) {
     const raw = m.link || m.src || "";
     const yt = parseYT(raw);
     if (yt) {
-      const r = yt.shorts ? 9 / 16 : 16 / 9;
+      /* rasio: Shorts otomatis portrait; video biasa landscape.
+         Kalau video biasa ternyata portrait, tambahkan orient:"portrait" / "square" atau ratio:0.5625 */
+      const r = m.ratio ? clampR(+m.ratio) : m.orient === "portrait" ? 9 / 16 : m.orient === "square" ? 1 : m.orient === "landscape" ? 16 / 9 : yt.shorts ? 9 / 16 : 16 / 9;
       const watch = `https://www.youtube.com/${yt.shorts ? "shorts/" : "watch?v="}${yt.id}`;
       return `<figure class="slide" style="--r:${r.toFixed(4)}"><div class="media"><span class="badge">Video</span>
         <button type="button" class="yt" data-id="${yt.id}" data-start="${yt.start}" aria-label="Putar video ${esc(m.caption || evName)}">
@@ -454,7 +456,7 @@ function slideHTML(m, evIdx, i) {
   const dims = m.orient === "portrait" ? [500, 800] : m.orient === "square" ? [700, 700] : [800, 500];
   const ph = crowd(evIdx * 31 + i * 7 + 11, dims[0], dims[1], "FOTO " + String(i + 1).padStart(2, "0"));
   const src = m.src || ph;
-  return `<figure class="slide" data-photo="1"><div class="media"><img src="${esc(src)}" data-ph="${esc(ph)}" alt="${esc(m.caption || "Dokumentasi " + evName)}" loading="lazy"></div>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+  return `<figure class="slide" data-photo="1"><div class="media"><img src="${esc(src)}" data-ph="${esc(ph)}" alt="${esc(m.caption || "Dokumentasi " + evName)}" decoding="async"></div>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
 }
 
 function initSliders(root) {
@@ -469,9 +471,18 @@ function initSliders(root) {
       slides.forEach((s, i) => { const d = Math.abs(s.offsetLeft - track.scrollLeft); if (d < bd) { bd = d; best = i; } });
       return best;
     };
+    /* video yang sedang main dihentikan saat slide berpindah */
+    const stopOthers = keep => slides.forEach((s, k) => {
+      if (k === keep) return;
+      const f = $("iframe", s);
+      if (f && f._btn) { const bd = $(".badge", s); if (bd) bd.hidden = false; f.replaceWith(f._btn); }
+      const v = $("video", s);
+      if (v && !v.paused) v.pause();
+    });
     const sync = () => {
       if (!ctrl) return;
       const i = cur();
+      stopOthers(i);
       count.textContent = `${i + 1} / ${slides.length}`;
       bar.style.width = ((i + 1) / slides.length * 100) + "%";
       prev.disabled = i === 0;
@@ -520,6 +531,9 @@ $("#events").addEventListener("click", e => {
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
   f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin";
+  f._btn = b;
+  const bd = b.parentElement.querySelector(".badge");
+  if (bd) bd.hidden = true;
   b.replaceWith(f);
 });
 
