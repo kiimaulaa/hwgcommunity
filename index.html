@@ -336,7 +336,7 @@ const CFG = {
       media: [
         { type: "photo", src: "https://lh3.googleusercontent.com/d/1NGe7dxreI14u0BqRUyNkJOIjwsS46knP", caption: "Malioboro at Mid Night" },
         { type: "photo", src: "https://lh3.googleusercontent.com/d/1z1bYDg-7lnO0zajIfe6Iyh4r7Hp42d2f", caption: "Malioboro at Mid Night" },
-        { type: "video", link: "https://youtu.be/Ix22Gm9u0FA?si=9LcjuyZS6tMsM5Jz", caption: "Kami." }
+        { type: "video", link: "https://youtu.be/Ix22Gm9u0FA?si=9LcjuyZS6tMsM5Jz", orient: "portrait", caption: "Kami." }
       ] },
   ],
   ctaText: "Dm IG Kita Buat Join!.",
@@ -435,7 +435,8 @@ function slideHTML(m, evIdx, i) {
          Kalau video biasa ternyata portrait, tambahkan orient:"portrait" / "square" atau ratio:0.5625 */
       const r = m.ratio ? clampR(+m.ratio) : m.orient === "portrait" ? 9 / 16 : m.orient === "square" ? 1 : m.orient === "landscape" ? 16 / 9 : yt.shorts ? 9 / 16 : 16 / 9;
       const watch = `https://www.youtube.com/${yt.shorts ? "shorts/" : "watch?v="}${yt.id}`;
-      return `<figure class="slide" style="--r:${r.toFixed(4)}"><div class="media"><span class="badge">Video</span>
+      const auto = !(m.ratio || m.orient || yt.shorts);
+      return `<figure class="slide" ${auto ? 'data-auto="1"' : ""} style="--r:${r.toFixed(4)}"><div class="media"><span class="badge">Video</span>
         <button type="button" class="yt" data-id="${yt.id}" data-start="${yt.start}" aria-label="Putar video ${esc(m.caption || evName)}">
           <img src="https://i.ytimg.com/vi/${yt.id}/hqdefault.jpg" alt="" loading="lazy">
           <span class="play">${triangle}</span>
@@ -457,6 +458,36 @@ function slideHTML(m, evIdx, i) {
   const ph = crowd(evIdx * 31 + i * 7 + 11, dims[0], dims[1], "FOTO " + String(i + 1).padStart(2, "0"));
   const src = m.src || ph;
   return `<figure class="slide" data-photo="1"><div class="media"><img src="${esc(src)}" data-ph="${esc(ph)}" alt="${esc(m.caption || "Dokumentasi " + evName)}" decoding="async"></div>${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+}
+
+/* deteksi rasio video YouTube otomatis: baca thumbnail (pita hitam kiri-kanan = portrait,
+   atas-bawah = landscape). Cadangan: oEmbed YouTube. Hasilnya dipakai untuk lebar slide. */
+function ytRatio(id, cb) {
+  const snap = r => { for (const c of [9 / 16, 3 / 4, 1, 4 / 3, 16 / 9]) if (Math.abs(r / c - 1) < 0.06) return c; return r; };
+  const fallback = () => fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id))
+    .then(r => r.json()).then(j => { if (j.width && j.height) cb(snap(j.width / j.height)); }).catch(() => {});
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.onload = () => {
+    try {
+      const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data, cm = new Uint8Array(w), rm = new Uint8Array(h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, l = Math.max(d[i], d[i + 1], d[i + 2]);
+        if (l > cm[x]) cm[x] = l;
+        if (l > rm[y]) rm[y] = l;
+      }
+      const bars = a => { let s = 0, e = 0; while (s < a.length && a[s] < 14) s++; while (e < a.length && a[a.length - 1 - e] < 14) e++; return [s, e]; };
+      const [l, r] = bars(cm), [t, b] = bars(rm), cw = w - l - r, ch = h - t - b;
+      if (cw < 20 || ch < 20) return fallback();
+      cb(snap(cw / ch));
+    } catch (e) { fallback(); }
+  };
+  im.onerror = fallback;
+  im.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 
 function initSliders(root) {
@@ -495,6 +526,8 @@ function initSliders(root) {
 
     /* rasio otomatis: lebar slide mengikuti ukuran asli foto / video */
     slides.forEach(s => {
+      const yb = $(".yt", s);
+      if (yb && s.dataset.auto) ytRatio(yb.dataset.id, r => { s.style.setProperty("--r", clampR(r).toFixed(4)); sync(); });
       const img = $("img", s), vid = $("video", s);
       if (img && s.dataset.photo) {
         const apply = () => { if (img.naturalWidth && img.naturalHeight) { s.style.setProperty("--r", clampR(img.naturalWidth / img.naturalHeight).toFixed(4)); sync(); } };
