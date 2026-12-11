@@ -52,8 +52,8 @@ a{color:inherit}
 .hero{position:relative;overflow:hidden;background:var(--hero-bg);color:var(--hero-fg);isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;filter:grayscale(1) contrast(1.1);opacity:.7}
 .hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,11,.45) 0%,rgba(11,11,11,.9) 100%)}
-.hero{min-height:calc(100vh - var(--nav-h,56px));min-height:calc(100svh - var(--nav-h,56px));min-height:calc(100dvh - var(--nav-h,56px));display:flex;flex-direction:column}
-.hero .wrap{width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(2.5rem,8vw,6.5rem) clamp(1.25rem,3.5vw,2.5rem)}
+.hero{min-height:calc(100vh - var(--nav-h,56px) - var(--mq-h,44px));min-height:calc(100svh - var(--nav-h,56px) - var(--mq-h,44px));min-height:calc(100dvh - var(--nav-h,56px) - var(--mq-h,44px));display:flex;flex-direction:column;justify-content:center}
+.hero .wrap{width:100%;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(2rem,6vw,5rem)}
 .hero .tag{align-self:flex-start}
 .hero .hero-desc{margin-bottom:1.6rem}
 .tag{display:inline-block;font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;padding:5px 10px;background:var(--hero-fg);color:var(--hero-bg);transform:rotate(-2deg)}
@@ -64,7 +64,7 @@ a{color:inherit}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 currentColor}
 .btn.solid{background:var(--hero-fg);color:var(--hero-bg);border-color:var(--hero-fg)}
 .btn.solid:hover{box-shadow:4px 4px 0 #8d8d8a}
-.photo-cap{display:flex;justify-content:flex-end;margin-top:auto;padding-top:clamp(1.5rem,5vw,3rem)}
+.photo-cap{display:flex;justify-content:flex-end;margin-top:clamp(1.5rem,5vw,3rem)}
 .photo-cap span{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;border:1.5px solid var(--hero-fg);padding:5px 10px;transform:rotate(1.5deg);background:rgba(11,11,11,.55)}
 
 /* marquee */
@@ -338,7 +338,7 @@ const CFG = {
     { name: "Pino",    role: "Ketua",      foto: "https://lh3.googleusercontent.com/d/1OXVi8_5F5s2JgmYf3y1Hdmwaa66fpJwA" },
     { name: "Cedar",   role: "Sekretaris", foto: "https://lh3.googleusercontent.com/d/1R3-nc2jVlXZbx0FA3lsE_a0xFVzebNTt" },
     { name: "Ikii",    role: "Bendahara",  foto: "https://lh3.googleusercontent.com/d/1XQlEF5eusPJlwlK1-Q-qvypNN3bcYYCK" },
-    { name: "Coerr",    role: "Perencanaan",  foto: "https://lh3.googleusercontent.com/d/1HJwdf_C1WkZR0R0EYQe_EBdLRbavuApX" },
+    { name: "Coerr",    role: "Perencanaan",  foto: "https://lh3.googleusercontent.com/d/10mHo-fI6gFJ_SdgWgVcfy_1fGD6ZvGRS" },
     { name: "Deden",    role: "Komaps",  foto: "https://lh3.googleusercontent.com/d/1-KQICPQ5aHN0i-96LMqoxVjKlKgyQA9e" },
     { name: "Jamur",    role: "Logistik",  foto: "https://lh3.googleusercontent.com/d/14WZBy2c6gl4nAdo849ltTtwGffYizXkg" }
   ],
@@ -374,11 +374,17 @@ const CFG = {
 /* tinggi nav -> dipakai agar hero & tiap section pas setinggi layar */
 (function () {
   const nav = document.querySelector(".nav");
-  const set = () => document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+  const mq = document.querySelector(".marquee");
+  const set = () => {
+    const s = document.documentElement.style;
+    s.setProperty("--nav-h", nav.offsetHeight + "px");
+    s.setProperty("--mq-h", mq.offsetHeight + "px");
+  };
   set();
   addEventListener("resize", set);
   addEventListener("orientationchange", set);
-  if (window.ResizeObserver) new ResizeObserver(set).observe(nav);
+  addEventListener("load", set);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(set); ro.observe(nav); ro.observe(mq); }
 })();
 
 /* ---------- util ---------- */
